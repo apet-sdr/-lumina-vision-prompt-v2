@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LUMINA Vision">
+<link rel="manifest" href="manifest.webmanifest">
+<title>LUMINA Vision Prompt Studio</title>
+<style>
+:root{--bg:#090a0f;--panel:#11131a;--panel2:#171a23;--line:#292d3a;--text:#f7f8ff;--muted:#9da5ba;--accent:#7b61ff;--accent2:#3e8cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:960px;margin:auto}
+header{position:sticky;top:0;z-index:20;padding:calc(14px + env(safe-area-inset-top)) 16px 13px;background:linear-gradient(180deg,rgba(9,10,15,.98),rgba(9,10,15,.90));backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.05)}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand-left{display:flex;align-items:center;gap:11px}
+.logo{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.brand h1{margin:0;font-size:23px}.brand small{display:block;color:var(--muted);margin-top:2px}
+main{padding:16px}
+.view{display:none}.view.active{display:block}
+.hero{background:linear-gradient(135deg,#243c9f,#6d34e8);padding:22px;border-radius:24px;box-shadow:0 18px 55px rgba(45,51,153,.25)}
+.hero h2{margin:0 0 8px}.hero p{margin:0 0 16px;color:#e5e7ff}
+.primary,.secondary,.ghost,.danger{border:none;border-radius:15px;padding:13px 15px;font-weight:750}
+.primary{width:100%;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.secondary{background:var(--panel2);color:#fff;border:1px solid var(--line)}
+.ghost{background:transparent;color:#fff}
+.danger{background:#2a1116;color:#ff9bab;border:1px solid #5c232e}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 11px}
+.section-title h3{margin:0;font-size:18px}
+label{display:block;font-weight:750;margin:0 0 8px}
+.field{margin-bottom:15px}
+input,textarea,select{width:100%;background:#0f1118;color:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;outline:none}
+textarea{min-height:100px;resize:vertical;line-height:1.45}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{color:var(--muted);font-size:13px;line-height:1.45}
+.preview{width:100%;display:none;max-height:320px;object-fit:cover;border-radius:18px;background:#0f1118;border:1px solid var(--line);margin-top:10px}
+.prompt,.analysis{white-space:pre-wrap;background:#0e1016;border:1px solid var(--line);border-radius:18px;padding:16px;line-height:1.55;min-height:220px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.validation{background:#0f1118;border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0}
+.validation-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.score{display:grid;place-items:center;min-width:44px;height:30px;padding:0 10px;border-radius:999px;background:#1d2340;color:#cfc8ff;font-weight:800}
+.warning,.good{padding:11px 12px;border-radius:13px;margin-top:8px;line-height:1.42}
+.warning{background:#1a1710;border:1px solid #4a3a16;color:#ffe29a}
+.good{background:#0f1f17;border:1px solid #245a40;color:#c4ffdc}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(12,13,19,.94);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.bottom button{background:none;border:none;color:var(--muted);padding:5px 1px;font-size:11px}
+.bottom button.active{color:#aa93ff}.bottom span{display:block;font-size:21px;margin-bottom:2px}
+.toast{position:fixed;left:50%;bottom:105px;transform:translateX(-50%);background:#202331;color:#fff;padding:11px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:99}
+.toast.show{opacity:1}
+@media(max-width:700px){.row,.actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">
+    <div class="brand-left">
+      <div class="logo">✦</div>
+      <div><h1>LUMINA</h1><small>Vision Prompt Studio v2</small></div>
+    </div>
+    <button class="ghost" id="installHelp">•••</button>
+  </div>
+</header>
+
+<main>
+<section id="home" class="view active">
+  <div class="hero">
+    <h2>Analyze a reference image and build a prompt</h2>
+    <p>This version remembers your API endpoint automatically on your iPhone.</p>
+    <button class="primary" onclick="newProject()">Start</button>
+  </div>
+</section>
+
+<section id="studio" class="view">
+  <div class="card">
+    <div class="field">
+      <label>Upload reference picture</label>
+      <input id="referenceInput" type="file" accept="image/*">
+      <img id="referencePreview" class="preview" alt="Reference preview">
+      <div class="note">The prompt always begins by using this uploaded picture as the primary visual reference and starting point.</div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Project name</label>
+        <input id="projectName" placeholder="Example: reference portrait prompt">
+      </div>
+      <div class="field">
+        <label>Vision API endpoint</label>
+        <input id="apiEndpoint" placeholder="Example: https://your-app.vercel.app/api/describe">
+      </div>
+    </div>
+
+    <div class="actions" style="margin-top:0">
+      <button class="secondary" onclick="saveEndpoint()">Save Endpoint</button>
+      <button class="secondary" onclick="testEndpoint()">Test Endpoint</button>
+    </div>
+
+    <div class="field" style="margin-top:15px">
+      <label>Prompt mode</label>
+      <select id="mode">
+        <option>Describe and preserve the uploaded picture</option>
+        <option>Enhance the uploaded picture</option>
+        <option>Edit the uploaded picture while preserving identity</option>
+        <option>Create a new image based on the uploaded picture</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Optional requested change</label>
+      <textarea id="editRequest" placeholder="Example: improve quality, cinematic lighting, change background, or leave blank for a pure reference-based prompt."></textarea>
+    </div>
+
+    <div class="field">
+      <button class="secondary" onclick="analyzeImage()">Analyze Uploaded Image</button>
+      <div class="note" style="margin-top:8px">This sends the uploaded image to your backend for real analysis.</div>
+    </div>
+
+    <div class="section-title"><h3>Detected Image Description</h3></div>
+    <div id="analysisBox" class="analysis">No image analysis yet.</div>
+
+    <div class="section-title"><h3>Reference-First Prompt Preview</h3></div>
+    <div id="promptPreview" class="prompt">Analyze an uploaded image to build the prompt.</div>
+
+    <div class="validation">
+      <div class="validation-head">
+        <strong>Validation</strong>
+        <span id="validationScore" class="score">0</span>
+      </div>
+      <div id="validationMessages"></div>
+    </div>
+
+    <button class="primary" onclick="compilePrompt()">Generate Prompt</button>
+  </div>
+</section>
+
+<section id="output" class="view">
+  <div class="section-title"><h3>Compiled Prompt</h3></div>
+  <div id="compiledPrompt" class="prompt">Generate a prompt in Studio.</div>
+  <div class="actions">
+    <button class="secondary" onclick="copyPrompt()">Copy</button>
+    <button class="secondary" onclick="sharePrompt()">Share</button>
+    <button class="secondary" onclick="exportPrompt()">Export Text</button>
+    <button class="secondary" onclick="saveProject()">Save Project</button>
+  </div>
+</section>
+
+<section id="projects" class="view">
+  <div class="section-title"><h3>Saved Projects</h3></div>
+  <div id="projectList"></div>
+</section>
+</main>
+</div>
+
+<nav class="bottom">
+  <button data-view="home" class="active"><span>⌂</span>Home</button>
+  <button data-view="studio"><span>✎</span>Studio</button>
+  <button data-view="output"><span>▤</span>Output</button>
+  <button data-view="projects"><span>☰</span>Projects</button>
+</nav>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let state={referenceLoaded:false,referenceData:null,analysis:null,compiledPrompt:""};
+
+function $(id){return document.getElementById(id);}
+
+function init(){
+  bindNav();
+  bindInput();
+  loadSavedEndpoint();
+  renderProjects();
+  updateValidation();
+  if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
+  $("installHelp").onclick=()=>alert("On iPhone: open this site in Safari, tap Share, then Add to Home Screen.");
+}
+
+function bindNav(){document.querySelectorAll(".bottom button").forEach(b=>b.onclick=()=>showView(b.dataset.view));}
+
+function bindInput(){
+  ["projectName","apiEndpoint","mode","editRequest"].forEach(id=>$(id).addEventListener("input",updatePreview));
+  $("referenceInput").addEventListener("change",e=>{
+    const f=e.target.files[0];
+    if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{
+      state.referenceLoaded=true;
+      state.referenceData=r.result;
+      $("referencePreview").src=r.result;
+      $("referencePreview").style.display="block";
+      state.analysis=null;
+      $("analysisBox").textContent="No image analysis yet.";
+      $("promptPreview").textContent="Tap Analyze Uploaded Image to describe the actual picture.";
+      updateValidation();
+      toast("Reference picture loaded");
+    };
+    r.readAsDataURL(f);
+  });
+}
+
+function saveEndpoint(){
+  const endpoint=$("apiEndpoint").value.trim();
+  if(!endpoint){toast("Enter an endpoint first");return;}
+  localStorage.setItem("luminaVisionEndpoint", endpoint);
+  toast("Endpoint saved");
+}
+
+function loadSavedEndpoint(){
+  const saved=localStorage.getItem("luminaVisionEndpoint");
+  if(saved){$("apiEndpoint").value=saved;}
+}
+
+async function testEndpoint(){
+  const endpoint=$("apiEndpoint").value.trim();
+  if(!endpoint){toast("Enter an endpoint first");return;}
+  try{
+    const testUrl = endpoint.replace(/\/api\/describe$/, "/api/ping");
+    const res=await fetch(testUrl);
+    if(!res.ok) throw new Error("Bad response");
+    const data=await res.json();
+    toast(data.status ? "Endpoint is working" : "Endpoint responded");
+  }catch(e){
+    toast("Endpoint test failed");
+  }
+}
+
+async function analyzeImage(){
+  if(!state.referenceLoaded){toast("Upload a reference picture first"); return;}
+  const endpoint=$("apiEndpoint").value.trim();
+  if(!endpoint){toast("Enter your vision API endpoint first"); return;}
+  localStorage.setItem("luminaVisionEndpoint", endpoint);
+
+  $("analysisBox").textContent="Analyzing image...";
+  try{
+    const res=await fetch(endpoint,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({image: state.referenceData, mode: $("mode").value})
+    });
+    if(!res.ok) throw new Error("Backend returned an error");
+    const data=await res.json();
+    state.analysis=data;
+    $("analysisBox").textContent=formatAnalysis(data);
+    updatePreview();
+    toast("Image analyzed");
+  }catch(err){
+    $("analysisBox").textContent="Analysis failed. Check your API endpoint and deployment.";
+    toast("Analysis failed");
+  }
+  updateValidation();
+}
+
+function formatAnalysis(data){
+  return `Subject: ${data.subject || "Not detected"}
+Pose / action: ${data.pose || "Not detected"}
+Expression: ${data.expression || "Not detected"}
+Clothing / appearance: ${data.appearance || "Not detected"}
+Environment: ${data.environment || "Not detected"}
+Lighting: ${data.lighting || "Not detected"}
+Camera / framing: ${data.camera || "Not detected"}
+Composition: ${data.composition || "Not detected"}
+Overall summary: ${data.summary || "Not detected"}`;
+}
+
+function buildPrompt(){
+  const mode=$("mode").value;
+  const editRequest=$("editRequest").value.trim();
+  const a=state.analysis || {};
+  return `Use the uploaded reference picture as the primary visual reference and starting point for the prompt.
+
+REFERENCE-BASED DESCRIPTION
+Use the uploaded picture as the source image and describe it faithfully.
+Subject: ${a.subject || "the main subject in the uploaded picture"}.
+Pose / action: ${a.pose || "the visible pose or action in the uploaded picture"}.
+Expression: ${a.expression || "the visible expression in the uploaded picture"}.
+Clothing / appearance: ${a.appearance || "the visible appearance and styling in the uploaded picture"}.
+Environment: ${a.environment || "the visible environment in the uploaded picture"}.
+Lighting: ${a.lighting || "the visible lighting in the uploaded picture"}.
+Camera / framing: ${a.camera || "the visible camera angle and framing in the uploaded picture"}.
+Composition: ${a.composition || "the visible composition in the uploaded picture"}.
+Overall summary: ${a.summary || "the uploaded picture as a whole"}.
+
+PROMPT MODE
+${mode}
+
+REFERENCE-FIRST INSTRUCTION
+Start from the uploaded reference picture. Build the generation or edit from this picture first, preserving the visual identity, structure, and main characteristics described above.
+
+REQUESTED CHANGE OR GOAL
+${editRequest || "Create a high-quality result that stays faithful to the uploaded reference picture."}
+
+FINAL PROMPT
+Use the uploaded reference picture as the absolute visual anchor. Generate an output based on the uploaded picture first, preserve the most important visual traits from the reference, and apply only the requested changes with strong realism and professional image quality.`;
+}
+
+function updatePreview(){if(state.analysis){$("promptPreview").textContent=buildPrompt();} updateValidation();}
+
+function validate(){
+  const warnings=[], errors=[];
+  if(!state.referenceLoaded) errors.push("Upload a reference picture.");
+  if(!$("apiEndpoint").value.trim()) warnings.push("Add your vision API endpoint.");
+  if(!state.analysis) warnings.push("Run image analysis.");
+  const score=Math.max(0,100 - errors.length*40 - warnings.length*10);
+  return {errors,warnings,score,valid:errors.length===0 && !!state.analysis};
+}
+
+function updateValidation(){
+  const v=validate();
+  $("validationScore").textContent=v.score;
+  const parts=[];
+  v.errors.forEach(x=>parts.push(`<div class="warning">⛔ ${escapeHtml(x)}</div>`));
+  v.warnings.forEach(x=>parts.push(`<div class="warning">⚠️ ${escapeHtml(x)}</div>`));
+  if(!parts.length) parts.push('<div class="good">✓ Ready to generate the reference-first prompt.</div>');
+  $("validationMessages").innerHTML=parts.join("");
+}
+
+function compilePrompt(){
+  const v=validate();
+  if(!v.valid){toast("Analyze the image first"); return;}
+  state.compiledPrompt=buildPrompt();
+  $("compiledPrompt").textContent=state.compiledPrompt;
+  showView("output");
+  toast("Prompt generated");
+}
+
+async function copyPrompt(){if(!state.compiledPrompt){toast("Generate a prompt first"); return;} await navigator.clipboard.writeText(state.compiledPrompt); toast("Prompt copied");}
+async function sharePrompt(){if(!state.compiledPrompt){toast("Generate a prompt first"); return;} if(navigator.share){await navigator.share({title:"LUMINA Prompt",text:state.compiledPrompt});} else {copyPrompt();}}
+function exportPrompt(){if(!state.compiledPrompt){toast("Generate a prompt first"); return;} const blob=new Blob([state.compiledPrompt],{type:"text/plain"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="LUMINA-Vision-Prompt.txt"; a.click(); URL.revokeObjectURL(a.href);}
+function saveProject(){if(!state.compiledPrompt){compilePrompt();} if(!state.compiledPrompt)return; const key="lumina-vision-projects-v2"; const projects=JSON.parse(localStorage.getItem(key)||"[]"); projects.unshift({id:Date.now(),name:$("projectName").value.trim()||"Untitled Vision Prompt",prompt:state.compiledPrompt,date:new Date().toLocaleString()}); localStorage.setItem(key, JSON.stringify(projects.slice(0,50))); renderProjects(); toast("Project saved");}
+function renderProjects(){const key="lumina-vision-projects-v2"; const projects=JSON.parse(localStorage.getItem(key)||"[]"); $("projectList").innerHTML=projects.length ? projects.map(p=>`<div class="card" style="margin-bottom:10px"><strong>${escapeHtml(p.name)}</strong><div class="note">${escapeHtml(p.date)}</div><div class="actions"><button class="secondary" onclick="openProject(${p.id})">Open</button><button class="danger" onclick="deleteProject(${p.id})">Delete</button></div></div>`).join("") : '<div class="card"><div class="note">No saved projects yet.</div></div>';}
+function openProject(id){const key="lumina-vision-projects-v2"; const p=JSON.parse(localStorage.getItem(key)||"[]").find(x=>x.id===id); if(!p)return; state.compiledPrompt=p.prompt; $("compiledPrompt").textContent=p.prompt; showView("output");}
+function deleteProject(id){const key="lumina-vision-projects-v2"; const projects=JSON.parse(localStorage.getItem(key)||"[]").filter(x=>x.id!==id); localStorage.setItem(key, JSON.stringify(projects)); renderProjects(); toast("Project deleted");}
+function newProject(){["projectName","editRequest"].forEach(id=>$(id).value=""); loadSavedEndpoint(); $("mode").selectedIndex=0; state.analysis=null; state.compiledPrompt=""; $("analysisBox").textContent="No image analysis yet."; $("promptPreview").textContent="Analyze an uploaded image to build the prompt."; $("compiledPrompt").textContent="Generate a prompt in Studio."; updateValidation(); showView("studio");}
+function showView(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active")); $(id).classList.add("active"); document.querySelectorAll(".bottom button").forEach(b=>b.classList.toggle("active",b.dataset.view===id)); window.scrollTo({top:0,behavior:"smooth"});}
+function toast(msg){const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800);}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));}
+init();
+</script>
+</body>
+</html>
